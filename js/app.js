@@ -2,7 +2,7 @@
 // OAUTH ATLAS — Main Interactive Application Controller
 // ==========================================================================
 
-import { FLOWS, FLOW_MAP } from './data/flows.js?v=4.6';
+import { FLOWS, FLOW_MAP } from './data/flows.js?v=4.9';
 import { VENDOR_MAPPINGS, ENTERPRISE_DEEPDIVES } from './data/enterprise.js?v=4.3';
 import { OAUTH_21_RULES, DEPRECATED_FLOWS, HARDENING_CHECKLIST } from './data/reference.js?v=4.3';
 import { GLOSSARY } from './data/glossary.js?v=4.3';
@@ -194,6 +194,21 @@ function mountFlowChapter(flow, parentEl) {
           <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6">${escapeHtml(flow.analogy)}</p>
         </div>
       </div>
+
+      ${
+        flow.conceptNote
+          ? `<div class="concept-note-box">
+              <span class="analogy-icon" aria-hidden="true">${escapeHtml(flow.conceptNote.icon || '🔐')}</span>
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:3px">
+                  <strong style="font-family:var(--font-display);font-size:0.88rem;color:var(--ch-back)">${escapeHtml(flow.conceptNote.title)}</strong>
+                  ${flow.conceptNote.glossaryId ? `<button type="button" class="term-trigger" data-glossary="${escapeHtml(flow.conceptNote.glossaryId)}" style="font-size:0.78rem">Glossary deep dive →</button>` : ''}
+                </div>
+                <p style="font-size:0.89rem;color:var(--text-secondary);line-height:1.6;margin:0">${escapeHtml(flow.conceptNote.body)}</p>
+              </div>
+            </div>`
+          : ''
+      }
 
       <div class="when-grid beginner-only">
         <div class="when-card yes">

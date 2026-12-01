@@ -406,7 +406,13 @@ export const FLOWS_PART_1 = [
     bridge:
       'Short-lived Access Tokens expire in 15 minutes for safety. How does an app renew them silently without kicking the user back to login?',
     analogy:
-      'Your Access Token is a 15-minute visitor badge; your Refresh Token is a front-desk renewal voucher. With Rotation, every renewal shreds Voucher #1 and hands you Voucher #2. If a thief copied Voucher #1 and tries to redeem it later, security sees a shredded voucher being replayed, sounds the Reuse Detection alarm, and immediately locks out BOTH Voucher #1 and Voucher #2!',
+      'Your Access Token is a 15-minute visitor badge; your Refresh Token (initially issued as Generation 1 — RT_gen1 — when Alice first logged in during Flow 1 or Flow 7) is a front-desk renewal voucher. With Rotation, every renewal shreds RT_gen1 and hands you RT_gen2. If a thief copied RT_gen1 and tries to redeem it later, security sees a shredded voucher being replayed, sounds the Reuse Detection alarm, and immediately locks out BOTH RT_gen1 and RT_gen2!',
+    conceptNote: {
+      icon: '🔐',
+      title: 'What is DPoP (Demonstrating Proof-of-Possession · RFC 9449)?',
+      body: 'Standard Bearer tokens work like cash—anyone who steals the string can spend it. With DPoP, your app creates a local public/private key pair and signs a tiny proof header on each request, letting the Auth Server stamp that public key’s fingerprint (cnf.jkt) inside the Access & Refresh Tokens. Benefit: even if an attacker steals a token, they cannot replay it from another device without the private key—giving browsers and mobile apps mTLS-grade theft protection without X.509 certificates.',
+      glossaryId: 'dpop'
+    },
     whenYes: [
       'Keeping users smoothly logged in across 5–15 minute Access Token expirations.',
       'Offline background syncs (mobile mail, calendar sync) after initial user consent in Flow 1 or Flow 7.'
@@ -420,7 +426,7 @@ export const FLOWS_PART_1 = [
       { id: 'attack', label: 'Simulate Stolen RT Reuse Attack', type: 'attack' }
     ],
     actors: [
-      { id: 'c', label: 'Legitimate Client', sub: 'Holds RT_gen1 -> gen2', icon: 'client', color: '#38bdf8' },
+      { id: 'c', label: 'Legitimate Client', sub: 'Got RT_gen1 in Flow 1', icon: 'client', color: '#38bdf8' },
       { id: 'as', label: 'Auth Server', sub: 'Token Family F-42 Store', icon: 'as', color: '#10b981' },
       { id: 'rs', label: 'Resource Server', sub: 'Protected API', icon: 'rs', color: '#06b6d4' }
     ],
@@ -431,8 +437,8 @@ export const FLOWS_PART_1 = [
           from: 'c', to: 'as', channel: 'back',
           short: 'POST /token [RT_gen1]',
           title: 'Step 1 — Access Token Expired; Client Sends RT_gen1 (+ Optional DPoP)',
-          beginner: 'The 15-minute Access Token expired. Silently in the background, the app hands in Voucher #1 (RT_gen1) for a fresh token—and if sender-constraining (DPoP) is enabled, signs a proof showing this request comes from the exact same device.',
-          expert: 'Back-channel POST /oauth2/token with grant_type=refresh_token, RT_gen1, and optional downscoped scope (must be subset of original consent). Shown here with optional RFC 9449 DPoP proof header binding tokens to the client’s keypair.',
+          beginner: 'The 15-minute Access Token expired. Silently in the background, the app sends RT_gen1 (Refresh Token Generation 1 — the initial renewal voucher it received earlier during Flow 1 login) to get a fresh Access Token, optionally attaching a signed DPoP proof showing this request comes from the exact same device.',
+          expert: 'Back-channel POST /oauth2/token with grant_type=refresh_token, RT_gen1 (initially issued alongside the first access_token in Flow 1 Step 6 / Flow 7 when offline_access is granted), and optional downscoped scope (must be subset of original consent). Shown here with optional RFC 9449 DPoP proof header binding tokens to the client’s key pair.',
           packet: 'RT_gen1 + DPoP Proof',
           wire: `POST /oauth2/token HTTP/1.1\nHost: auth.example.com\nContent-Type: application/x-www-form-urlencoded\nAuthorization: Basic d2ViLXBvcnRhbC1wcm9kLTAxOnMzY3IzdF9wcm9kX3ZhbHVl\nDPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7...}}.PAYLOAD.SIG\n\ngrant_type=refresh_token&refresh_token=rt_v2_9d4e7f1a8b2c6e0d3f5a9b1c4e7d2a8f&scope=orders%3Aread`
         },
@@ -440,18 +446,18 @@ export const FLOWS_PART_1 = [
           from: 'as', to: 'as', channel: 'local',
           short: 'Rotate Family F-42',
           title: 'Step 2 — AS Retires RT_gen1 (Keeps Hash!) & Mints RT_gen2',
-          beginner: 'The security desk marks Voucher #1 as USED—keeping its serial number on file so any future copy is caught immediately!—and mints brand-new Voucher #2 (RT_gen2).',
+          beginner: 'The security desk confirms RT_gen1 is still active, marks RT_gen1 as USED—keeping its serial hash on file so any future replay is caught immediately!—and mints brand-new Generation 2 (RT_gen2).',
           expert: 'AS verifies RT_gen1 is ACTIVE in Token Family F-42, transitions RT_gen1 -> USED, and issues RT_gen2 (ACTIVE) linked to the same family + original absolute session expiry.',
           packet: 'RT_gen1=USED -> RT_gen2=ACTIVE',
           wire: `# Token Family Store (Family F-42):\n{\n  "family_id": "F-42",\n  "client_id": "web-portal-prod-01",\n  "absolute_exp": "2026-12-20T00:00:00Z",\n  "tokens": [\n    {"id": "RT_gen1", "status": "USED (WATCH FOR REPLAY)"},\n    {"id": "RT_gen2", "status": "ACTIVE"}\n  ]\n}`
         },
         {
           from: 'as', to: 'c', channel: 'back',
-          short: '200 OK [New AT + RT_gen2]',
-          title: 'Step 3 — Client Atomically Saves RT_gen2 & Calls API with Fresh Token',
-          beginner: 'The app immediately overwrites Voucher #1 with Voucher #2 in secure storage and resumes API calls with the new Access Token—Alice never sees a login popup.',
-          expert: 'Response returns new DPoP-bound access_token (cnf.jkt) and rotated refresh_token RT_gen2. Client must persist rotated RT atomically before discarding the response.',
-          packet: 'DPoP AT + RT_gen2',
+          short: '200 OK [Access Token + RT_gen2]',
+          title: 'Step 3 — Client Atomically Saves RT_gen2 & Calls API with Fresh Access Token',
+          beginner: 'The app immediately overwrites RT_gen1 with RT_gen2 in secure storage and resumes calling APIs with the brand-new Access Token—Alice never sees a login popup.',
+          expert: 'Response returns a fresh Access Token (here sender-constrained with DPoP cnf.jkt) and rotated refresh_token RT_gen2. Client must persist rotated RT atomically before discarding the response.',
+          packet: 'Access Token + RT_gen2',
           wire: `HTTP/1.1 200 OK\nContent-Type: application/json;charset=UTF-8\nCache-Control: no-store\n\n{\n  "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6ImF0K2p3dCJ9.DPOP_BOUND_PAYLOAD.SIG",\n  "token_type": "DPoP",\n  "expires_in": 900,\n  "refresh_token": "rt_v2_7c1a5e9f3b0d4a8e2c6f1b5d9a3e7c0b",\n  "scope": "orders:read"\n}`
         }
       ],
@@ -460,7 +466,7 @@ export const FLOWS_PART_1 = [
           from: 'c', to: 'as', channel: 'back',
           short: 'Honest Rotation -> gen2',
           title: 'Attack Step 1 — Honest User Rotates RT_gen1 into RT_gen2',
-          beginner: 'Unbeknownst to Alice, a thief copied RT_gen1 earlier. Meanwhile Alice’s real app legitimately refreshes and rotates to RT_gen2 (shredding RT_gen1).',
+          beginner: 'Unbeknownst to Alice, a thief copied RT_gen1 (the initial Refresh Token issued during Flow 1 login) earlier. Meanwhile Alice’s real app legitimately refreshes and rotates RT_gen1 into RT_gen2 (shredding RT_gen1).',
           expert: 'RT_gen1 transitions to USED; RT_gen2 becomes the sole ACTIVE token in Family F-42.',
           packet: 'RT_gen1 -> RT_gen2',
           wire: `# Legitimate client already rotated:\n# RT_gen1 = USED (retained in Family F-42 audit log)\n# RT_gen2 = ACTIVE`

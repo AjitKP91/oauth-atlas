@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2.2'%3E%3Cpath d='M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z'/%3E%3Ccircle cx='12' cy='11' r='2.6' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles/tokens.css?v=4.0" />
-  <link rel="stylesheet" href="styles/layout.css?v=4.7" />
+  <link rel="stylesheet" href="styles/layout.css?v=4.9" />
   <link rel="stylesheet" href="styles/stage.css?v=4.0" />
 </head>
 <body>
@@ -353,7 +353,7 @@
 
           <div class="auth-extra-strip">
             <div>
-              <strong>📱 What about Public Clients (SPAs / Mobile)?</strong> They cannot hold a secret or shared private key (<code>auth_method=none</code>)—they rely on <strong>PKCE</strong> plus optional per-device <button type="button" class="term-trigger" data-glossary="dpop">DPoP</button> keys.
+              <strong>🔐 Public Clients &amp; DPoP (RFC 9449):</strong> SPAs and mobile apps cannot hold a server secret (<code>auth_method=none</code>), so they use <strong>PKCE</strong>—and can add <button type="button" class="term-trigger" data-glossary="dpop">DPoP</button> (Demonstrating Proof-of-Possession), where the device generates a local key pair and signs every token request so stolen tokens cannot be replayed from another machine.
             </div>
             <div>
               <strong>☁️ Zero-Key Cloud Federation:</strong> GitHub Actions &amp; Kubernetes workloads can swap short-lived platform OIDC JWTs with zero stored keys at all (see <strong>Chapter 5</strong>).
@@ -639,6 +639,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=4.6"></script>
+  <script type="module" src="js/app.js?v=4.9"></script>
 </body>
 </html>

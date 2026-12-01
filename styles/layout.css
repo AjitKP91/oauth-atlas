@@ -1502,6 +1502,17 @@ section.page-section {
   margin-top: 2px;
 }
 
+.concept-note-box {
+  margin-top: 14px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--ch-back-soft), color-mix(in srgb, var(--accent-primary) 7%, transparent));
+  border: 1px solid color-mix(in srgb, var(--ch-back) 32%, transparent);
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
 .when-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
