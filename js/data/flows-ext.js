@@ -32,7 +32,6 @@ export const FLOWS_PART_2 = [
       'Greenfield cloud-native microservices speaking OIDC/OAuth natively (use Flow 1 + Flow 6: Token Exchange—avoid XML canonicalization and manual SAML cert rotation!).',
       'Public Clients (SPAs / mobile apps).'
     ],
-    interactiveLab: 'saml-inspector',
     modes: [
       { id: 'normal', label: 'RFC 7522 XML Bridge', type: 'normal' },
       { id: 'attack', label: 'Simulate XSW XML Attack', type: 'attack' }
@@ -200,7 +199,6 @@ export const FLOWS_PART_2 = [
       'Pure M2M calls with no end-user context (use Flow 2).',
       'Async queues (Kafka/SQS) where the user’s short-lived subject_token will expire before the worker runs.'
     ],
-    interactiveLab: 'act-builder',
     modes: [
       { id: 'delegation', label: 'Delegation (with act Claim)', type: 'normal' },
       { id: 'impersonation', label: 'Impersonation (No act Claim)', type: 'alt' }
@@ -372,7 +370,6 @@ export const FLOWS_PART_2 = [
       'NEVER on laptops, phones, or web apps that DO have a local system browser (violates RFC 8252 and invites remote phishing—use Flow 1!).',
       'When the backend already knows the user’s identity and wants to PUSH an approval prompt (use Flow 8: CIBA).'
     ],
-    interactiveLab: 'device-tv',
     modes: [
       { id: 'normal', label: 'Smart TV + Phone Pairing', type: 'normal' },
       { id: 'attack', label: 'Simulate Storm-2372 Phishing', type: 'attack' }
@@ -532,7 +529,6 @@ export const FLOWS_PART_2 = [
       'Standard web/mobile login where the user is sitting at their own browser (use Flow 1).',
       'Anonymous/public devices like hotel Smart TVs that don’t know login_hint (use Flow 7: Device Authorization).'
     ],
-    interactiveLab: 'ciba-modes',
     modes: [
       { id: 'ping', label: 'Ping Mode (FAPI Best)', type: 'normal' },
       { id: 'poll', label: 'Poll Mode (Firewall-Safe)', type: 'alt' },

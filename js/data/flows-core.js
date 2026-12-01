@@ -35,7 +35,6 @@ export const FLOWS_PART_1 = [
       'Browserless devices like Smart TVs or headless SSH CLIs (use Flow 7: Device Authorization).',
       'Microservice-to-microservice propagation for an already-authenticated user (use Flow 6: Token Exchange).'
     ],
-    interactiveLab: 'pkce',
     modes: [
       { id: 'normal', label: 'Standard PKCE Flow', type: 'normal' },
       { id: 'attack', label: 'Simulate Code Theft Attack', type: 'attack' }
@@ -247,7 +246,6 @@ export const FLOWS_PART_1 = [
       'NEVER in Public Clients (SPAs, mobile, desktop apps)—embedding a client_secret exposes admin credentials to every user.',
       'NEVER as a "God-Mode Service Account" shortcut when you actually need user-level authorization & audit trails (use Flow 1 or Flow 6).'
     ],
-    interactiveLab: 'cache-sim',
     modes: [
       { id: 'private_key_jwt', label: 'private_key_jwt (Recommended)', type: 'normal' },
       { id: 'basic', label: 'Static Secret (Basic Auth)', type: 'alt' }
@@ -417,7 +415,6 @@ export const FLOWS_PART_1 = [
       'Machine-to-machine client_credentials flows (never needed).',
       'High-assurance step-up actions (wire transfers, account deletion)—force fresh interactive MFA (prompt=login / max_age=0).'
     ],
-    interactiveLab: 'rtr-vault',
     modes: [
       { id: 'normal', label: 'Normal Rotation (+ DPoP)', type: 'normal' },
       { id: 'attack', label: 'Simulate Stolen RT Reuse Attack', type: 'attack' }
@@ -587,7 +584,6 @@ export const FLOWS_PART_1 = [
       'Public Clients (cannot protect private signing keys).',
       'Multi-hop microservice delegation needing nested act chains (use Flow 6: Token Exchange).'
     ],
-    interactiveLab: 'jti-replay',
     modes: [
       { id: 'normal', label: 'RFC 7523 §2.1 Grant', type: 'normal' },
       { id: 'attack', label: 'Simulate Assertion Replay (jti)', type: 'attack' }
