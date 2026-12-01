@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2.2'%3E%3Cpath d='M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z'/%3E%3Ccircle cx='12' cy='11' r='2.6' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles/tokens.css?v=4.0" />
-  <link rel="stylesheet" href="styles/layout.css?v=4.0" />
+  <link rel="stylesheet" href="styles/layout.css?v=4.6" />
   <link rel="stylesheet" href="styles/stage.css?v=4.0" />
 </head>
 <body>
@@ -167,35 +167,51 @@
           <h3 style="font-family:var(--font-display);font-size:1.35rem;font-weight:800;margin-bottom:14px">1.2 Meet the 4 Characters in Every OAuth Story</h3>
           <div class="roles-grid" style="margin-bottom:0">
             <article class="role-card" style="--role-accent:linear-gradient(90deg,#f59e0b,#fb7185)">
-              <div class="role-icon">👤</div>
-              <span class="role-abbr">RESOURCE OWNER (YOU)</span>
-              <h3>1. The Data Owner</h3>
+              <header class="role-head">
+                <div class="role-icon" aria-hidden="true">👤</div>
+                <div class="role-title-group">
+                  <span class="role-abbr">RESOURCE OWNER</span>
+                  <h3>1. The Data Owner</h3>
+                </div>
+              </header>
               <p>The person whose data is being protected and who decides whether to click <strong>“Allow”</strong>. <span class="expert-only">(In automated background jobs, there is no human owner.)</span></p>
-              <div class="role-examples">e.g. Alice letting a calendar app view her meetings; a customer approving a bank payment.</div>
+              <footer class="role-examples">e.g. Alice letting a calendar app view her meetings; a customer approving a bank payment.</footer>
             </article>
 
             <article class="role-card" style="--role-accent:linear-gradient(90deg,#38bdf8,#6366f1)">
-              <div class="role-icon">💻</div>
-              <span class="role-abbr">CLIENT APP · PUBLIC vs. CONFIDENTIAL</span>
-              <h3>2. The App Asking for Access</h3>
-              <p>The application requesting a valet key. <strong>Confidential apps</strong> run on secure backend servers that can safely lock away secrets; <strong>Public apps</strong> run in browsers or phones where anyone can inspect the app’s code.</p>
-              <div class="role-examples">e.g. Single-Page Web App (SPA) or mobile app (Public) vs. Backend Web Server or Scheduled Job (Confidential).</div>
+              <header class="role-head">
+                <div class="role-icon" aria-hidden="true">💻</div>
+                <div class="role-title-group">
+                  <span class="role-abbr">CLIENT APPLICATION</span>
+                  <h3>2. The Requesting App</h3>
+                </div>
+              </header>
+              <p>The app asking for a valet key. <strong>Confidential apps</strong> run on secure backend servers that safely hold secrets; <strong>Public apps</strong> run in browsers or phones where anyone can inspect the code.</p>
+              <footer class="role-examples">e.g. Single-Page Web App (SPA) or mobile app (Public) vs. Backend Web Server or Scheduled Job (Confidential).</footer>
             </article>
 
             <article class="role-card" style="--role-accent:linear-gradient(90deg,#10b981,#06b6d4)">
-              <div class="role-icon">🏛️</div>
-              <span class="role-abbr">AUTHORIZATION SERVER (THE GUARD)</span>
-              <h3>3. The Security Desk</h3>
-              <p>The trusted login service where you prove who you are, review what permissions the app wants, and which prints the temporary valet key (token).</p>
-              <div class="role-examples">e.g. “Sign in with Google”, Microsoft Entra ID, Okta, Auth0, Keycloak.</div>
+              <header class="role-head">
+                <div class="role-icon" aria-hidden="true">🏛️</div>
+                <div class="role-title-group">
+                  <span class="role-abbr">AUTHORIZATION SERVER</span>
+                  <h3>3. The Security Desk</h3>
+                </div>
+              </header>
+              <p>The trusted login service where you prove who you are, review what permissions the app wants, and which mints the temporary valet key (token).</p>
+              <footer class="role-examples">e.g. “Sign in with Google”, Microsoft Entra ID, Okta, Auth0, Keycloak.</footer>
             </article>
 
             <article class="role-card" style="--role-accent:linear-gradient(90deg,#a855f7,#ec4899)">
-              <div class="role-icon">🗄️</div>
-              <span class="role-abbr">RESOURCE SERVER (THE VAULT)</span>
-              <h3>4. The API Hosting Your Data</h3>
-              <p>The server storing your photos, orders, or bank balance. When an app knocks carrying a valet key, this server checks that it is real, unexpired, and meant for this door. <span class="expert-only">Verifies signature, <code>iss</code>, <code>aud</code>, <code>exp</code> &amp; <code>scope</code>.</span></p>
-              <div class="role-examples">e.g. Google Photos API, Microsoft Graph, Stripe API, SAP S/4HANA OData.</div>
+              <header class="role-head">
+                <div class="role-icon" aria-hidden="true">🗄️</div>
+                <div class="role-title-group">
+                  <span class="role-abbr">RESOURCE SERVER</span>
+                  <h3>4. The Protected API</h3>
+                </div>
+              </header>
+              <p>The server hosting your photos, orders, or bank balance. When an app knocks carrying a valet key, it checks that the key is real, unexpired, and meant for this door. <span class="expert-only">Verifies signature, <code>iss</code>, <code>aud</code>, <code>exp</code> &amp; <code>scope</code>.</span></p>
+              <footer class="role-examples">e.g. Google Photos API, Microsoft Graph, Stripe API, SAP S/4HANA OData.</footer>
             </article>
           </div>
         </div>

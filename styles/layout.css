@@ -662,18 +662,26 @@ section.page-section {
 .roles-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  grid-auto-rows: auto;
+  column-gap: 18px;
+  row-gap: 18px;
   margin-bottom: 42px;
 }
 
 .role-card {
+  grid-row: span 3;
+  display: grid;
+  /* Same-cascade fallback: ignored when subgrid is supported. */
+  grid-template-rows: auto 1fr auto;
+  grid-template-rows: subgrid;
+  row-gap: 12px;
+  align-items: start;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 24px 22px;
-  cursor: pointer;
+  padding: 20px 20px 18px;
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   transition: transform var(--t-med) var(--ease-spring), border-color var(--t-fast), box-shadow var(--t-med);
 }
 
@@ -701,44 +709,64 @@ section.page-section {
   opacity: 1;
 }
 
+.role-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
 .role-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
+  inline-size: 34px;
+  block-size: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  margin-bottom: 16px;
-  font-size: 1.35rem;
+  font-size: 1.05rem;
+  line-height: 1;
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
 }
 
-.role-card h3 {
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 700;
-  margin-bottom: 6px;
+.role-title-group {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .role-abbr {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
   color: var(--accent-primary);
-  margin-bottom: 10px;
   display: block;
 }
 
+.role-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+}
+
 .role-card p {
-  font-size: 0.9375rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
-  line-height: 1.64;
+  line-height: 1.62;
+  margin: 0;
 }
 
 .role-examples {
-  margin-top: 14px;
+  align-self: stretch;
+  margin-top: 2px;
   padding-top: 12px;
   border-top: 1px dashed var(--border-subtle);
-  font-size: 0.8rem;
+  font-size: 0.79rem;
+  line-height: 1.5;
   color: var(--text-muted);
 }
 
