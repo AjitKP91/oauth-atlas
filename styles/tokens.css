@@ -305,17 +305,22 @@ body::after {
 
 code {
   font-family: var(--font-mono);
-  font-size: 0.87em;
-  background: rgba(56, 189, 248, 0.10);
-  color: var(--accent-primary);
-  padding: 0.12em 0.42em;
-  border-radius: 5px;
-  border: 1px solid rgba(56, 189, 248, 0.18);
+  font-size: 0.88em;
+  font-weight: 600;
+  color: #7dd3fc;
+  background: transparent;
+  padding: 0;
+  border: none;
 }
 
 [data-theme="light"] code {
-  background: rgba(2, 132, 199, 0.08);
-  border-color: rgba(2, 132, 199, 0.18);
+  color: #0369a1;
+}
+
+:is(h1, h2, h3, h4, h5) code {
+  color: inherit;
+  font-size: 0.94em;
+  font-weight: inherit;
 }
 
 /* Interactive Glossary Term Trigger */
