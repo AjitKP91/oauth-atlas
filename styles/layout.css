@@ -863,6 +863,175 @@ section.page-section {
   place-items: center;
 }
 
+/* 1.5 Confidential Client Authentication Methods (client_secret vs private_key_jwt vs mTLS) */
+.client-auth-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  column-gap: 18px;
+  row-gap: 18px;
+  margin-bottom: 14px;
+}
+
+.auth-method-card {
+  grid-row: span 4;
+  display: grid;
+  /* Same-cascade fallback: ignored when subgrid is supported. */
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: subgrid;
+  row-gap: 12px;
+  align-items: start;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px 20px 18px;
+  position: relative;
+  overflow: clip;
+  transition: transform var(--t-med) var(--ease-spring), border-color var(--t-fast), box-shadow var(--t-med);
+}
+
+.auth-method-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--auth-accent, var(--accent-primary));
+  opacity: 0.78;
+}
+
+.auth-method-card.is-recommended {
+  border-color: color-mix(in srgb, var(--ch-back) 42%, var(--border-subtle));
+}
+
+.auth-method-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.auth-method-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.auth-method-icon {
+  inline-size: 34px;
+  block-size: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  line-height: 1;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.auth-method-title-group {
+  min-inline-size: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.auth-method-kicker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.auth-tier-badge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.auth-tier-badge.warn {
+  background: var(--ch-front-soft);
+  color: var(--ch-front);
+  border: 1px solid color-mix(in srgb, var(--ch-front) 35%, transparent);
+}
+
+.auth-tier-badge.ok {
+  background: var(--ch-back-soft);
+  color: var(--ch-back);
+  border: 1px solid color-mix(in srgb, var(--ch-back) 38%, transparent);
+}
+
+.auth-tier-badge.pro {
+  background: var(--ch-oob-soft);
+  color: var(--ch-oob);
+  border: 1px solid color-mix(in srgb, var(--ch-oob) 35%, transparent);
+}
+
+.auth-method-card h4 {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.auth-method-card p {
+  font-size: 0.89rem;
+  color: var(--text-secondary);
+  line-height: 1.62;
+  margin: 0;
+}
+
+.auth-wire-mini {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--code-text);
+  background: var(--bg-code);
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  overflow-x: auto;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.auth-method-foot {
+  align-self: stretch;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: 0.8rem;
+  line-height: 1.52;
+  color: var(--text-muted);
+}
+
+.auth-method-foot strong {
+  color: var(--text-primary);
+}
+
+.auth-extra-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.auth-extra-strip strong {
+  color: var(--text-primary);
+}
+
 .versus-meta-list {
   list-style: none;
   display: grid;
@@ -2690,6 +2859,7 @@ section.page-section {
   .deepdive-tabs { grid-template-columns: 1fr; }
   .versus-grid { grid-template-columns: 1fr; }
   .versus-divider { display: none; }
+  .client-auth-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {
@@ -2704,7 +2874,8 @@ section.page-section {
   .when-grid,
   .threat-vs-grid,
   .rosetta-grid,
-  .checklist-domains {
+  .checklist-domains,
+  .auth-extra-strip {
     grid-template-columns: 1fr;
   }
   .threat-bridge-arrow { display: none; }

@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2.2'%3E%3Cpath d='M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z'/%3E%3Ccircle cx='12' cy='11' r='2.6' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles/tokens.css?v=4.0" />
-  <link rel="stylesheet" href="styles/layout.css?v=4.6" />
+  <link rel="stylesheet" href="styles/layout.css?v=4.7" />
   <link rel="stylesheet" href="styles/stage.css?v=4.0" />
 </head>
 <body>
@@ -282,9 +282,88 @@
           </div>
         </div>
 
-        <!-- 1.5 What Is a Grant Type + 3-Level Climbing Map -->
+        <!-- 1.5 How Confidential Apps Prove Who They Are (Client Authentication) -->
+        <div class="reveal" style="margin-top:44px;margin-bottom:44px">
+          <h3 style="font-family:var(--font-display);font-size:1.35rem;font-weight:800;margin-bottom:8px">1.5 How Confidential Apps Prove Who They Are (Client Auth)</h3>
+          <p style="font-size:0.95rem;color:var(--text-secondary);max-width:860px;margin-bottom:18px">
+            A <strong>Grant Type</strong> decides <em>what</em> access your app is asking for; <strong>Client Authentication</strong> is the separate layer proving <em>your app’s own identity</em> at <code>POST /token</code>. Backend apps do <strong>not</strong> have to use a static <code>client_secret</code>—you can plug in any of these three methods across confidential flows (Flows 1, 2, 3, 5, 6, or 8):
+          </p>
+
+          <div class="client-auth-grid">
+            <article class="auth-method-card" style="--auth-accent:#f59e0b">
+              <header class="auth-method-head">
+                <div class="auth-method-icon" aria-hidden="true">🔑</div>
+                <div class="auth-method-title-group">
+                  <div class="auth-method-kicker-row">
+                    <span class="role-abbr">RFC 6749 §2.3</span>
+                    <span class="auth-tier-badge warn">Simple / Legacy</span>
+                  </div>
+                  <h4>Static <code>client_secret</code></h4>
+                </div>
+              </header>
+              <p>
+                Your app and the Authorization Server share one long random password. On every <code>POST /token</code> call, the backend sends <code>client_id</code> + <code>client_secret</code> over TLS. <span class="expert-only">Sent via <code>Authorization: Basic</code> (<code>client_secret_basic</code>) or form body (<code>client_secret_post</code>).</span>
+              </p>
+              <div class="auth-wire-mini">Authorization: Basic base64(id:secret)</div>
+              <footer class="auth-method-foot">
+                <strong>Trade-off:</strong> Fastest for local prototypes, but if leaked in Git, logs, or env dumps, anyone can impersonate your app until rotated.
+              </footer>
+            </article>
+
+            <article class="auth-method-card is-recommended" style="--auth-accent:#10b981">
+              <header class="auth-method-head">
+                <div class="auth-method-icon" aria-hidden="true">🔏</div>
+                <div class="auth-method-title-group">
+                  <div class="auth-method-kicker-row">
+                    <span class="role-abbr">RFC 7523 §2.2</span>
+                    <span class="auth-tier-badge ok">Recommended</span>
+                  </div>
+                  <h4><button type="button" class="term-trigger" data-glossary="private_key_jwt" style="font:inherit;color:inherit;text-decoration-style:dotted"><code>private_key_jwt</code></button></h4>
+                </div>
+              </header>
+              <p>
+                You register your app’s <strong>public key</strong> (or JWKS URL) at the Auth Server while the <strong>private key</strong> never leaves your server. For each <code>POST /token</code> call, your app signs a fresh 60-second JWT note (<code>client_assertion</code>) proving identity. <span class="expert-only">Distinct from Flow 4’s §2.1 <code>assertion</code> grant—here the JWT only authenticates the client.</span>
+              </p>
+              <div class="auth-wire-mini">client_assertion=&lt;60s signed JWT&gt;</div>
+              <footer class="auth-method-foot">
+                <strong>Best for:</strong> Modern production backends &amp; enterprise clouds—zero shared secrets cross the wire, and key rotation is zero-downtime via JWKS.
+              </footer>
+            </article>
+
+            <article class="auth-method-card" style="--auth-accent:#6366f1">
+              <header class="auth-method-head">
+                <div class="auth-method-icon" aria-hidden="true">🛡️</div>
+                <div class="auth-method-title-group">
+                  <div class="auth-method-kicker-row">
+                    <span class="role-abbr">RFC 8705</span>
+                    <span class="auth-tier-badge pro">High-Assurance</span>
+                  </div>
+                  <h4><button type="button" class="term-trigger" data-glossary="mtls" style="font:inherit;color:inherit;text-decoration-style:dotted">mTLS (Mutual TLS)</button></h4>
+                </div>
+              </header>
+              <p>
+                Uses a public/private key pair wrapped in an X.509 certificate proven directly during the HTTPS/TLS handshake—before a single HTTP byte is sent. <span class="expert-only">Lets the AS bind issued Access &amp; Refresh Tokens to the cert thumbprint (<code>cnf.x5t#S256</code>), making stolen tokens unreplayable.</span>
+              </p>
+              <div class="auth-wire-mini">TLS Client Cert → cnf.x5t#S256</div>
+              <footer class="auth-method-foot">
+                <strong>Best for:</strong> Open Banking (FAPI), zero-trust service meshes, and regulated B2B links needing sender-constrained tokens.
+              </footer>
+            </article>
+          </div>
+
+          <div class="auth-extra-strip">
+            <div>
+              <strong>📱 What about Public Clients (SPAs / Mobile)?</strong> They cannot hold a secret or shared private key (<code>auth_method=none</code>)—they rely on <strong>PKCE</strong> plus optional per-device <button type="button" class="term-trigger" data-glossary="dpop">DPoP</button> keys.
+            </div>
+            <div>
+              <strong>☁️ Zero-Key Cloud Federation:</strong> GitHub Actions &amp; Kubernetes workloads can swap short-lived platform OIDC JWTs with zero stored keys at all (see <strong>Chapter 5</strong>).
+            </div>
+          </div>
+        </div>
+
+        <!-- 1.6 What Is a Grant Type + 3-Level Climbing Map -->
         <div class="reveal" style="margin-top:44px">
-          <h3 style="font-family:var(--font-display);font-size:1.35rem;font-weight:800;margin-bottom:8px">1.5 What Is a “Grant Type”? (Your 3-Level Climb Ahead)</h3>
+          <h3 style="font-family:var(--font-display);font-size:1.35rem;font-weight:800;margin-bottom:8px">1.6 What Is a “Grant Type”? (Your 3-Level Climb Ahead)</h3>
           <p style="font-size:0.96rem;color:var(--text-secondary);max-width:840px">
             A <strong>Grant Type</strong> is simply the <strong>specific recipe</strong> an app uses to prove it deserves a token—because proving permission looks completely different for a user clicking “Allow” in a browser, a background server job, a corporate microservice, and a Smart TV. As you scroll down, you’ll climb all 8 active flows in order:
           </p>
