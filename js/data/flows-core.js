@@ -270,9 +270,9 @@ export const FLOWS_PART_1 = [
           from: 'c', to: 'as', channel: 'back',
           short: 'POST /token [7523 §2.2]',
           title: 'Step 2 — Pure Back-Channel Token Request (No User, No Browser)',
-          beginner: 'The worker calls the Authorization Server directly over an encrypted server-to-server connection—no browser, no human—attaching its signed 60-second note and asking for Inventory API access.',
-          expert: 'grant_type=client_credentials with RFC 8707 resource indicator and RFC 7523 §2.2 client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer.',
-          packet: 'client_credentials + assertion',
+          beginner: 'The worker calls the Authorization Server directly over an encrypted connection—no browser, no human—sending two parts: the grant (client_credentials = "issue a service token") and its signed 60-second proof of identity (client_assertion = how it logs in without a static password).',
+          expert: 'Grant vs. Client Auth: grant_type=client_credentials requests the M2M token (with RFC 8707 resource), while client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer + client_assertion (RFC 7523 §2.2) authenticates the client itself—distinct from Flow 4’s §2.1 assertion grant.',
+          packet: 'client_credentials + client_assertion',
           wire: `POST /oauth2/token HTTP/1.1\nHost: auth.example.com\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&scope=inventory%3Awrite\n&resource=https%3A%2F%2Finventory.internal.example.com\n&client_assertion_type=urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer\n&client_assertion=eyJhbGciOiJFUzI1NiIsInR5cCI6ImNsaWVudC1hdXRoK2p3dCIsImtpZCI6Im9yZGVyLXN5bmMta2V5LTIwMjYifQ.PAYLOAD.SIG`
         },
         {
@@ -299,9 +299,9 @@ export const FLOWS_PART_1 = [
           from: 'c', to: 'as', channel: 'back',
           short: 'POST /token [Basic]',
           title: 'Static Secret Request (client_secret_basic)',
-          beginner: 'Sends Base64(client_id:client_secret) in the Authorization header. Simpler to set up, but carries higher leak risk than private_key_jwt or mTLS.',
+          beginner: 'Same grant (client_credentials), but proves the worker’s identity by sending a static Base64(client_id:client_secret) password in the Authorization header instead of a signed client_assertion. Simpler to set up, but higher leak risk than private_key_jwt or mTLS.',
           expert: 'RFC 6749 §2.3.1 quirk: client_id and client_secret MUST be application/x-www-form-urlencoded BEFORE joining with ":" and Base64-encoding!',
-          packet: 'Authorization: Basic ...',
+          packet: 'client_credentials + Basic Auth',
           wire: `POST /oauth2/token HTTP/1.1\nHost: auth.example.com\nContent-Type: application/x-www-form-urlencoded\nAuthorization: Basic b3JkZXItc3luYy13b3JrZXI6dG9wX3MzY3IzdF9rM3k=\n\ngrant_type=client_credentials&scope=inventory%3Awrite&resource=https%3A%2F%2Finventory.internal.example.com`
         },
         {

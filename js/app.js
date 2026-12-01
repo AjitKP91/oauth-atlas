@@ -2,7 +2,7 @@
 // OAUTH ATLAS — Main Interactive Application Controller
 // ==========================================================================
 
-import { FLOWS, FLOW_MAP } from './data/flows.js?v=4.3';
+import { FLOWS, FLOW_MAP } from './data/flows.js?v=4.6';
 import { VENDOR_MAPPINGS, ENTERPRISE_DEEPDIVES } from './data/enterprise.js?v=4.3';
 import { OAUTH_21_RULES, DEPRECATED_FLOWS, HARDENING_CHECKLIST } from './data/reference.js?v=4.3';
 import { GLOSSARY } from './data/glossary.js?v=4.3';
